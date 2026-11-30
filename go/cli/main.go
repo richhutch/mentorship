@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 )
@@ -21,7 +22,18 @@ func main() {
 	}
 	command := args[0]
 
-	store := NewFileStore(dataFile)
+	var store Storage
+	if dsn := os.Getenv("DATABASE_URL"); dsn != "" {
+		pg, err := NewPostgresStore(context.Background(), dsn)
+		if err != nil {
+			fmt.Println("Error:", err)
+			os.Exit(1)
+		}
+		defer pg.Close()
+		store = pg
+	} else {
+		store = NewFileStore(dataFile)
+	}
 
 	switch command {
 	case "add":

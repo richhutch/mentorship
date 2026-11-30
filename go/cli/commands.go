@@ -27,7 +27,13 @@ func addTask(args []string, storage Storage) {
 		return
 	}
 
-	task := NewTask(1, title, deadline)
+	nextID := 1
+	for _, t := range tasks {
+		if t.ID >= nextID {
+			nextID = t.ID + 1
+		}
+	}
+	task := NewTask(nextID, title, deadline)
 	tasks = append(tasks, task)
 
 	err = storage.SaveTasks(tasks)
